@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${path == '/login' ? 'Вход' : 'Регистрация'})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container page auth">
+    <div class="auth-image"><img src="/images/necklaces-1-detail.png" alt="Колье в форме сердца"></div>
+    <div class="auth-copy" th:with="login=${path == '/login'}">
+        <h1 th:text="${login ? 'Личный кабинет' : 'Регистрация'}"></h1>
+        <p th:text="${login ? 'Войдите, чтобы оформить заказ и увидеть свои покупки.' : 'Сохраняйте избранное и отслеживайте свои заказы.'}"></p>
+        <p class="accent" th:if="${param.error != null}">Проверьте почту и пароль. Возможно, доступ ограничен.</p>
+        <p class="accent" th:if="${param.blocked != null}">Доступ к профилю ограничен.</p>
+        <form class="stack" th:action="@{${login ? '/login' : '/register'}}" method="post">
+            <label th:unless="${login}">Имя<input name="name" autocomplete="given-name" required maxlength="70"></label>
+            <label>Электронная почта<input type="email" th:name="${login ? 'username' : 'email'}" required autocomplete="username" maxlength="160" placeholder="name@example.com"></label>
+            <label>Пароль<input type="password" name="password" th:autocomplete="${login ? 'current-password' : 'new-password'}" placeholder="От 8 символов" required minlength="8" maxlength="72"></label>
+            <button class="button" th:text="${login ? 'Войти' : 'Создать аккаунт'}"></button>
+        </form>
+        <a class="under" th:href="${login ? '/register' : '/login'}" th:text="${login ? 'Зарегистрироваться' : 'Уже есть аккаунт? Войти'}"></a>
+    </div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

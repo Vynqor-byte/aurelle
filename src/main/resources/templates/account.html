@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Личный кабинет')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container page">
+    <div class="spread section-title"><h1>Личный кабинет</h1>
+        <form th:action="@{/logout}" method="post"><button class="under">Выйти</button></form>
+    </div>
+    <div class="account">
+        <div class="summary">
+            <h2 th:text="${viewer.name}"></h2>
+            <p th:text="${viewer.email}"></p>
+            <details><summary>Изменить имя</summary>
+                <form method="post" class="stack" th:action="@{/account/name}">
+                    <label>Имя<input name="name" required maxlength="70" th:value="${viewer.name}"></label>
+                    <button class="button">Сохранить</button>
+                </form>
+            </details>
+            <a href="/favorites" class="under">Избранное</a>
+            <a class="button" href="/admin" th:if="${viewer.admin}">Управление магазином</a>
+        </div>
+        <div>
+            <h2>Мои заказы</h2>
+            <div th:if="${orders.isEmpty()}" class="empty"><p>У вас пока нет заказов.</p><a class="under" href="/catalog">Выбрать украшения</a></div>
+            <div th:replace="~{orders :: list(false)}"></div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

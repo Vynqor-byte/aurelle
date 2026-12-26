@@ -1,0 +1,9 @@
+* text=auto
+mvnw text eol=lf
+*.cmd text eol=crlf
+*.sql text eol=lf
+*.jpg binary
+*.png binary
+*.ttf binary
+*.pdf binary
+*.pptx binary

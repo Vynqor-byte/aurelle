@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AURELLE</title><link rel="stylesheet" href="/shop.css">
+</head>
+<body>
+<main class="container page center">
+    <a class="logo" href="/">AURELLE</a>
+    <section class="empty">
+        <h1 th:text="${status == 404 ? 'Страница не найдена' : (status == 403 ? 'Доступ ограничен' : 'Не удалось выполнить запрос')}"></h1>
+        <p th:text="${status == 403 ? 'Проверьте права доступа или войдите заново.' : 'Вернитесь в каталог или повторите попытку.'}"></p>
+        <a href="/" class="button">На главную</a>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${path == '/cart' ? 'Корзина' : 'Оформление заказа'})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container page">
+    <div class="crumb"><a href="/">Главная</a> / <a href="/cart">Корзина</a><span th:if="${path == '/checkout'}"> / Оформление</span></div>
+    <h1 th:text="${path == '/cart' ? 'Корзина' : 'Оформление заказа'}"></h1>
+    <div th:if="${basket.entries().isEmpty()}" class="empty">
+        <svg class="icon " aria-hidden="true"><use href="/icons.svg#bag"/></svg><h2>Корзина пока пуста</h2><p>Загляните в каталог или откройте избранное.</p><a class="button" href="/catalog">Перейти в каталог</a>
+    </div>
+    <div class="columns" th:unless="${basket.entries().isEmpty()}">
+        <div>
+            <article class="cart-line" th:each="entry : ${basket.entries()}" th:with="line=${entry.line()}">
+                <img th:src="|/images/${line.photo}.png|" th:alt="${line.title}">
+                <div>
+                    <a class="cart-title" th:href="@{/products/{id}(id=${line.productId})}" th:text="${line.title}"></a>
+                    <p class="muted" th:text="|Размер: ${line.sizeLabel} · ${money.format(line.unitPrice)} за шт.|"></p>
+                    <span class="accent" th:unless="${entry.enough()}" th:text="|Доступно: ${entry.remaining()} шт.|"></span>
+                    <form method="post" class="quantity" th:action="@{/cart/change}" th:if="${path == '/cart'}">
+                        <input type="hidden" name="id" th:value="${line.productId}">
+                        <input type="hidden" name="size" th:value="${line.sizeLabel}">
+                        <button name="quantity" th:disabled="${line.quantity == 1}" th:value="${line.quantity - 1}" aria-label="Уменьшить">−</button>
+                        <span th:text="${line.quantity}"></span>
+                        <button name="quantity" th:disabled="${line.quantity >= entry.remaining() or line.quantity >= 99}" th:value="${line.quantity + 1}" aria-label="Увеличить">+</button>
+                        <button name="quantity" value="0" aria-label="Удалить"><svg class="icon " aria-hidden="true"><use href="/icons.svg#trash"/></svg></button>
+                    </form>
+                    <span th:if="${path == '/checkout'}" th:text="|${line.quantity} шт.|"></span>
+                </div>
+                <strong th:text="${money.display(line.total(money))}"></strong>
+            </article>
+            <a th:if="${path == '/cart'}" href="/catalog" class="under">Продолжить покупки</a>
+            <form th:if="${path == '/checkout'}" class="stack" id="checkout" th:action="@{/checkout}" method="post">
+                <input type="hidden" name="quote" th:value="${basket.quote()}">
+                <h2>Данные для доставки</h2>
+                <p class="muted">Используйте вымышленные данные. Заказ сохраняется только на этом компьютере.</p>
+                <label>Получатель<input name="recipient" required minlength="2" maxlength="70" th:value="${form == null ? viewer.name : form.recipient()}"></label>
+                <label>Телефон<input type="tel" name="phone" required maxlength="30" placeholder="+7 900 000-00-00" th:value="${form?.phone()}"></label>
+                <label>Адрес доставки<input name="address" placeholder="Город, улица, дом, квартира" required minlength="8" maxlength="240" th:value="${form?.address()}"></label>
+                <h2>Учебная оплата</h2>
+                <label>Результат операции
+                    <select name="payment"><option value="success">Платёж одобрен</option><option value="decline">Платёж отклонён</option></select>
+                </label>
+                <p class="muted">Реквизиты карты не нужны. Деньги не списываются.</p>
+            </form>
+        </div>
+        <aside class="summary">
+            <h2>Ваш заказ</h2>
+            <div class="spread"><span th:text="|Украшения (${bagCount})|"></span><span th:text="${money.display(basket.subtotal())}"></span></div>
+            <div class="spread"><span>Доставка</span><span th:text="${basket.shipping() == 0 ? 'Бесплатно' : money.format(basket.shipping())}"></span></div>
+            <p th:if="${money.code() == 'USD'}" class="muted" th:text="|Учебный курс · 1 $ = ${money.usdRate()} ₽|"></p>
+            <div class="total spread"><b>Итого</b><b th:text="${basket.total()}"></b></div>
+            <a href="/checkout" class="button" th:if="${path == '/cart' and basket.ready()}" th:text="${viewer == null ? 'Войти и оформить заказ' : 'Оформить заказ'}"></a>
+            <p class="accent" th:unless="${basket.ready()}">Проверьте доступное количество и удалите недоступные позиции.</p>
+            <button form="checkout" th:if="${path == '/checkout'}" class="button" th:text="|Оплатить ${basket.total()}|"></button>
+        </aside>
+    </div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Управление магазином')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container page">
+    <div class="crumb"><a href="/account">Личный кабинет</a> / Управление</div>
+    <h1>Управление магазином</h1>
+    <nav class="admin-links">
+        <a href="/admin" th:classappend="${tab == 'products' ? 'under' : ''}">Товары</a>
+        <a href="/admin?tab=inventory" th:classappend="${tab == 'inventory' ? 'under' : ''}">Склад</a>
+        <a href="/admin?tab=orders" th:classappend="${tab == 'orders' ? 'under' : ''}">Заказы</a>
+        <a href="/admin?tab=users" th:classappend="${tab == 'users' ? 'under' : ''}">Пользователи</a>
+    </nav>
+    <div th:if="${rows != null}">
+        <h2 th:text="|На складе: ${units} шт.|"></h2>
+        <p>Остатки видимых товаров. Вариант — это одна модель в одном размере.</p>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Категория</th><th>Моделей</th><th>Вариантов</th><th>Распродано вариантов</th><th>Всего, шт.</th></tr></thead>
+                <tbody><tr th:each="row : ${rows}">
+                    <td><a class="under" th:href="@{/catalog(category=${row.category()})}" th:text="${row.category().label}"></a></td>
+                    <td th:text="${row.models()}"></td><td th:text="${row.variants()}"></td>
+                    <td th:text="${row.soldOut()}"></td><td th:text="${row.units()}"></td>
+                </tr></tbody>
+            </table>
+        </div>
+    </div>
+    <div th:if="${items != null}">
+        <div class="spread admin-search"><input type="search" placeholder="Название или артикул" aria-label="Поиск товара" id="admin-search"><a href="/admin/product" class="button">Добавить товар</a></div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Товар</th><th>Категория</th><th>Цена</th><th>На складе</th><th>Видимость</th><th></th></tr></thead>
+                <tbody><tr th:each="p : ${items}">
+                    <td><a th:href="@{/admin/product(id=${p.id})}" class="inline"><img th:src="|/images/${p.photo}.png|" alt=""><span th:text="|AU-${p.id} · ${p.title}|"></span></a></td>
+                    <td th:text="${p.category.label}"></td>
+                    <td><div th:replace="~{layout :: price(${p})}"></div></td>
+                    <td th:text="${p.totalStock}"></td>
+                    <td th:text="${p.visible ? 'В каталоге' : 'Скрыт'}"></td>
+                    <td><a class="under" th:href="@{/admin/product(id=${p.id})}">Изменить</a></td>
+                </tr></tbody>
+            </table>
+        </div>
+    </div>
+    <div th:if="${customers != null}" class="table-wrap">
+        <table>
+            <thead><tr><th>Имя</th><th>Почта</th><th>Роль</th><th>Статус</th><th>Действие</th></tr></thead>
+            <tbody><tr th:each="u : ${customers}">
+                <td th:text="${u.name}"></td><td th:text="${u.email}"></td>
+                <td th:text="${u.admin ? 'Администратор' : 'Покупатель'}"></td>
+                <td th:text="${u.enabled ? 'Активен' : 'Заблокирован'}"></td>
+                <td><form th:unless="${u.admin}" th:action="@{/admin/users/{id}(id=${u.id})}" method="post" data-confirm="Изменить доступ к аккаунту?">
+                    <button class="under" th:text="${u.enabled ? 'Заблокировать' : 'Разблокировать'}"></button>
+                </form></td>
+            </tr></tbody>
+        </table>
+    </div>
+    <div th:if="${orders != null}">
+        <p th:if="${orders.isEmpty()}">Заказов пока нет.</p>
+        <div th:replace="~{orders :: list(true)}"></div>
+    </div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

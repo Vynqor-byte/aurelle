@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Карточка товара')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container page">
+    <div class="crumb"><a href="/admin">Все товары</a> / Карточка</div>
+    <h1 th:text="${p.id == null ? 'Новый товар' : p.title}"></h1>
+    <form class="columns editor" enctype="multipart/form-data" method="post" th:action="@{/admin/product}">
+        <div class="stack">
+            <input type="hidden" name="id" th:value="${p.id}">
+            <input type="hidden" name="version" th:value="${p.version}">
+            <label>Название<input name="title" th:value="${p.title}" maxlength="100" required></label>
+            <label>Коллекция<input name="collectionName" th:value="${p.collectionName}" maxlength="60" required></label>
+            <div class="pair">
+                <label>Категория<select name="category" id="category">
+                    <option th:each="c : ${categories}" th:value="${c}" th:selected="${c == p.category}" th:disabled="${p.id != null and c != p.category}" th:text="${c.label}"></option>
+                </select></label>
+                <label>Металл<select name="metal"><option th:each="m : ${metals}" th:value="${m}" th:selected="${m == p.metal}" th:text="${m.label}"></option></select></label>
+            </div>
+            <label>Вставка<input name="stone" th:value="${p.stone}" maxlength="70" placeholder="Без вставок" required></label>
+            <label>Описание<textarea name="description" rows="4" maxlength="1200" required th:text="${p.description}"></textarea></label>
+            <div class="pair">
+                <label>Цена в рублях<input type="number" name="price" th:value="${p.price}" required min="1" max="10000000"></label>
+                <label>Скидка, %<input type="number" name="discount" th:value="${p.discount}" required min="0" max="80"></label>
+            </div>
+            <b>Остатки по размерам</b>
+            <div th:each="c : ${categories}" th:attr="data-category=${c}" class="inventory">
+                <label th:each="size : ${c.sizes}"><span th:text="${size}"></span>
+                    <input type="number" min="0" max="999999" required th:name="|stock-${size}|" th:value="${p.available(size)}">
+                </label>
+            </div>
+            <label class="check"><input type="checkbox" name="novelty" value="true" th:checked="${p.novelty}">Новинка</label>
+            <label class="check"><input type="checkbox" name="visible" value="true" th:checked="${p.id == null or p.visible}">Показывать в каталоге</label>
+            <button class="button">Сохранить товар</button>
+        </div>
+        <div><h2>Фотографии</h2>
+            <p>Выберите набор из библиотеки или загрузите свои квадратные снимки. Для замены нужны минимум два фото. Новые файлы заменят весь набор.</p>
+            <div class="stack">
+                <label>Основное фото<input type="file" name="mainImage" accept="image/png,image/jpeg"></label>
+                <label>Детали<input type="file" name="detailImage" accept="image/png,image/jpeg"></label>
+                <label>На модели (по желанию)<input type="file" name="lookImage" accept="image/png,image/jpeg"></label>
+                <label>В коробочке (по желанию)<input type="file" name="boxImage" accept="image/png,image/jpeg"></label>
+                <p class="muted">PNG или JPEG до 5 МБ, сторона от 300 до 2400 пикселей.</p>
+            </div>
+            <p>Библиотека магазина</p>
+            <div class="library">
+                <label th:each="photo : ${photos}"><input type="radio" name="photo" th:value="${photo}" th:checked="${photo == p.photo}">
+                    <img th:src="|/images/${photo}.png|" th:alt="${photo}">
+                </label>
+            </div>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Каталог')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container page">
+    <div class="crumb"><a href="/">Главная</a> / <a href="/catalog">Каталог</a></div>
+    <div class="spread section-title"><h1 th:text="${filter.heading()}"></h1><span class="muted" th:text="|Найдено: ${products.size()}|"></span></div>
+    <form action="/catalog" class="filters">
+        <div class="filter-row">
+            <button class="outline button" type="button" data-open="filters"><svg class="icon " aria-hidden="true"><use href="/icons.svg#filter"/></svg> Фильтры</button>
+            <button type="button" class="look-toggle inline" aria-pressed="false" hidden>
+                <span aria-hidden="true"></span>На модели
+            </button>
+            <label class="inline sort"><span>Сортировка</span>
+                <select name="sort" aria-label="Сортировка">
+                    <option value="">Рекомендуемые</option>
+                    <option value="recent" th:selected="${filter.sort() == 'recent'}">Сначала новые</option>
+                    <option value="asc" th:selected="${filter.sort() == 'asc'}">Сначала дешевле</option>
+                    <option value="desc" th:selected="${filter.sort() == 'desc'}">Сначала дороже</option>
+                    <option value="discount" th:selected="${filter.sort() == 'discount'}">По размеру скидки</option>
+                </select>
+            </label>
+        </div>
+        <dialog id="filters" class="drawer" aria-label="Фильтры">
+            <div class="spread"><h2>Фильтры</h2><button class="icon-btn" type="button" data-close aria-label="Закрыть"><svg class="icon " aria-hidden="true"><use href="/icons.svg#close"/></svg></button></div>
+            <div class="stack">
+                <label>Поиск<input type="search" name="q" maxlength="100" th:value="${filter.q()}"></label>
+                <label>Категория<select name="category"><option value="">Все украшения</option>
+                    <option th:each="c : ${categories}" th:value="${c}" th:selected="${c == filter.category()}" th:text="${c.label}"></option>
+                </select></label>
+                <label>Металл<select name="metal"><option value="">Все металлы</option>
+                    <option th:each="m : ${metals}" th:value="${m}" th:selected="${m == filter.metal()}" th:text="${m.label}"></option>
+                </select></label>
+                <label>Коллекция<select name="collection"><option value="">Все коллекции</option>
+                    <option th:each="name : ${collections}" th:value="${name}" th:selected="${name == filter.collection()}" th:text="${name}"></option>
+                </select></label>
+                <div class="pair">
+                    <label>От, <span th:text="${money.symbol}"></span><input type="number" step="0.01" min="0" name="min" th:value="${filter.min()}"></label>
+                    <label>До, <span th:text="${money.symbol}"></span><input type="number" step="0.01" min="0" name="max" th:value="${filter.max()}"></label>
+                </div>
+                <label class="check"><input type="checkbox" name="fresh" value="true" th:checked="${filter.fresh()}">Новинки</label>
+                <label class="check"><input type="checkbox" name="sale" value="true" th:checked="${filter.sale()}">Со скидкой</label>
+                <label class="check"><input type="checkbox" name="available" value="true" th:checked="${filter.available()}">В наличии</label>
+                <button class="button">Применить фильтры</button><a href="/catalog" class="under center">Сбросить всё</a>
+            </div>
+        </dialog>
+        <div class="filter-summary" th:if="${filter.metal() != null or filter.min() != null or filter.max() != null or filter.available() or filter.sale() or filter.fresh() or filter.category() != null or !filter.collection().isEmpty() or !filter.q().isEmpty()}">
+            <span th:if="${filter.category() != null}" th:text="${filter.category().label}"></span>
+            <span th:if="${filter.metal() != null}" th:text="${filter.metal().label}"></span>
+            <span th:unless="${filter.collection().isEmpty()}" th:text="${filter.collection()}"></span>
+            <span th:if="${filter.min() != null}" th:text="|От ${money.display(filter.min())}|"></span>
+            <span th:if="${filter.max() != null}" th:text="|До ${money.display(filter.max())}|"></span>
+            <span th:if="${filter.available()}">В наличии</span><span th:if="${filter.sale()}">Скидки</span><span th:if="${filter.fresh()}">Новинки</span>
+            <a class="under" href="/catalog">Сбросить всё</a>
+        </div>
+    </form>
+    <div class="product-grid">
+        <th:block th:each="item : ${products}"><article th:replace="~{layout :: card(${item})}"></article></th:block>
+    </div>
+    <div class="empty" th:if="${products.isEmpty()}"><h2>Ничего не нашли</h2><p>Попробуйте другие фильтры или более короткий запрос.</p><a class="button" href="/catalog">Все украшения</a></div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

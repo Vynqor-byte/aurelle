@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Избранное')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container page">
+    <div class="crumb"><a href="/">Главная</a> / Избранное</div>
+    <h1>Избранное</h1>
+    <p th:if="${viewer == null}"><a href="/login" class="under">Войдите</a>, чтобы сохранить подборку в профиле.</p>
+    <div class="product-grid favorites">
+        <th:block th:each="item : ${products}"><article th:replace="~{layout :: card(${item})}"></article></th:block>
+    </div>
+    <div class="empty" th:hidden="${!products.isEmpty()}"><svg class="icon " aria-hidden="true"><use href="/icons.svg#heart"/></svg><h2>Здесь появятся любимые украшения</h2><p>Нажмите на сердце в карточке товара, чтобы добавить его сюда.</p><a class="button" href="/catalog">Перейти в каталог</a></div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

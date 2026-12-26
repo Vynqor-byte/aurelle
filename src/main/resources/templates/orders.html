@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="list(manage)">
+    <article th:each="order : ${orders}" class="order">
+        <div class="spread">
+            <h3 th:text="|Заказ №${order.id} · ${#temporals.format(order.createdAt, 'dd.MM.yyyy HH:mm', 'Europe/Moscow')} мск|"></h3>
+            <span class="status" th:text="${order.status.label}"></span>
+        </div>
+        <div class="order-line" th:each="line : ${order.lines}">
+            <img th:src="|/images/${line.photo}.png|" alt="">
+            <div><b th:text="${line.title}"></b><small th:text="|Размер: ${line.sizeLabel} · ${line.quantity} шт.|"></small></div>
+            <span th:text="${order.money.display(line.total(order.money))}"></span>
+        </div>
+        <div class="spread"><span>Доставка</span><span th:text="${order.shipping == 0 ? 'Бесплатно' : order.money.format(order.shipping)}"></span></div>
+        <p class="muted" th:text="|${order.recipient} · ${order.phone} · ${order.address}|"></p>
+        <div class="spread">
+            <b th:text="|Итого: ${order.total}|"></b>
+            <form class="inline" th:if="${manage and !order.status.next().isEmpty()}" method="post" th:action="@{/admin/orders/{id}(id=${order.id})}">
+                <select name="status" aria-label="Новый статус"><option th:each="status : ${order.status.next()}" th:value="${status}" th:text="${status.label}"></option></select>
+                <button class="under">Обновить статус</button>
+            </form>
+            <form th:if="${!manage and (order.status.name() == 'PAID' or order.status.name() == 'PACKING')}" method="post" th:action="@{/account/orders/{id}/cancel(id=${order.id})}" data-confirm="Отменить заказ?">
+                <button class="under">Отменить заказ</button>
+            </form>
+        </div>
+    </article>
+</div>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${p.title})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container page">
+    <div class="crumb"><a href="/">Главная</a> / <a th:href="@{/catalog(category=${p.category})}" th:text="${p.category.label}"></a> / <span th:text="${p.title}"></span></div>
+    <section class="detail">
+        <div class="gallery" role="group" aria-label="Фотографии украшения">
+            <div class="thumbs">
+                <button type="button" aria-pressed="true" aria-label="Общий вид"><img th:src="|/images/${p.photo}.png|" alt=""></button>
+                <button type="button" aria-pressed="false" aria-label="Детали"><img th:src="|/images/${p.photo}-detail.png|" alt=""></button>
+                <button th:if="${look != null}" type="button" aria-pressed="false" aria-label="На модели"><img th:src="${look}" alt=""></button>
+                <button th:if="${box != null}" type="button" aria-pressed="false" aria-label="В коробочке"><img th:src="${box}" alt=""></button>
+            </div>
+            <div class="photo-view">
+                <button type="button" class="main-image" data-open="zoom" aria-label="Увеличить фото">
+                    <img th:src="|/images/${p.photo}.png|" th:alt="${p.title}" fetchpriority="high"><svg class="icon" aria-hidden="true"><use href="/icons.svg#zoom"/></svg>
+                </button>
+                <div class="photo-nav" th:fragment="photoNav">
+                    <button class="icon-btn" type="button" data-step="-1" aria-label="Предыдущее фото"><svg class="icon" aria-hidden="true"><use href="/icons.svg#prev"/></svg></button>
+                    <span class="photo-caption" aria-live="polite"></span>
+                    <button class="icon-btn" type="button" data-step="1" aria-label="Следующее фото"><svg class="icon" aria-hidden="true"><use href="/icons.svg#next"/></svg></button>
+                </div>
+            </div>
+            <dialog id="zoom" aria-label="Увеличенное фото">
+                <button type="button" data-close class="icon-btn" aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button>
+                <button class="zoom-photo" type="button" aria-label="Приблизить фото" aria-pressed="false">
+                    <img th:src="|/images/${p.photo}.png|" th:alt="${p.title}">
+                </button>
+                <div th:replace="~{product :: photoNav}"></div>
+            </dialog>
+        </div>
+        <div class="product-info">
+            <a class="eyebrow" th:href="@{/catalog(collection=${p.collectionName})}" th:text="${p.collectionName}"></a>
+            <h1 th:text="${p.title}"></h1>
+            <div class="spread small"><span th:text="${p.metal.label}"></span>
+                <a href="#reviews" class="under" th:text="${comments.isEmpty() ? 'Оставить отзыв' : '★ ' + #numbers.formatDecimal(average, 1, 1) + ' (' + comments.size() + ')'}"></a></div>
+            <div th:replace="~{layout :: price(${p})}"></div>
+            <form method="post" th:action="@{/cart/add}">
+                <input type="hidden" name="id" th:value="${p.id}">
+                <th:block th:if="${p.category.sizes.size() > 1}">
+                    <div class="spread small"><b th:text="${p.category.measure}"></b>
+                        <button th:if="${p.category.name() == 'RINGS'}" type="button" data-open="ring-guide" class="under">Подобрать размер</button>
+                        <a th:unless="${p.category.name() == 'RINGS'}" href="/sizes" class="under">Как выбрать размер</a>
+                    </div>
+                    <div class="sizes">
+                        <label th:each="size : ${p.category.sizes}">
+                            <input type="radio" name="size" th:value="${size}" th:disabled="${p.available(size) == 0}" th:attr="data-stock=${p.available(size)}" required>
+                            <span th:text="${#strings.replace(size,'.',',')}"></span>
+                        </label>
+                    </div>
+                </th:block>
+                <input th:if="${p.category.sizes.size() == 1}" type="hidden" name="size" value="Единый">
+                <div class="purchase">
+                    <button class="button" th:disabled="${p.totalStock == 0}"><svg class="icon " aria-hidden="true"><use href="/icons.svg#bag"/></svg> <span th:text="${p.totalStock > 0 ? 'Добавить в корзину' : 'Нет в наличии'}"></span></button>
+                    <th:block th:replace="~{layout :: like(${p})}"/>
+                </div>
+                <small id="stock" class="muted" aria-live="polite" th:if="${p.totalStock > 0}" th:text="${p.category.sizes.size() == 1 ? 'В наличии: ' + p.totalStock + ' шт.' : 'Выберите доступный размер'}"></small>
+            </form>
+            <dialog th:if="${p.category.name() == 'RINGS'}" id="ring-guide" aria-labelledby="guide-title">
+                <div class="spread">
+                    <h2 id="guide-title">Размер кольца</h2>
+                    <button type="button" class="icon-btn" data-close aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg></button>
+                </div>
+                <p>Оберните палец полоской бумаги, отметьте место стыка и измерьте длину до отметки. Разделив обхват на π, получим внутренний диаметр кольца.</p>
+                <form class="stack" method="dialog">
+                    <label>Обхват пальца, мм<input name="girth" type="text" inputmode="decimal" placeholder="Например, 53,4" maxlength="5" autocomplete="off" autofocus></label>
+                    <output aria-live="polite">Здесь появится примерный размер.</output>
+                    <button class="button" disabled>Выбрать размер</button>
+                </form>
+                <a class="under" href="/sizes">Таблица размеров</a>
+            </dialog>
+            <details open><summary>Об украшении</summary>
+                <p th:text="${p.description}"></p><p th:text="|Вставка: ${p.stone}|"></p><span class="muted" th:text="|Артикул AU-${p.id}|"></span>
+            </details>
+            <details><summary>Доставка и упаковка</summary><p th:text="|Курьером за 2–5 дней. От ${money.format(10000)} доставка бесплатная. Фирменная коробочка входит в стоимость.|"></p><a class="under" href="/delivery">Подробнее</a></details>
+        </div>
+    </section>
+    <section class="home-section" th:unless="${related.isEmpty()}">
+        <div class="section-title spread"><h2>Из той же коллекции</h2><a class="inline" th:href="@{/catalog(collection=${p.collectionName})}">Все <svg class="icon " aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></div>
+        <div class="product-grid"><th:block th:each="item : ${related}"><article th:replace="~{layout :: card(${item})}"></article></th:block></div>
+    </section>
+    <section id="reviews" class="home-section">
+        <h2 th:text="|Отзывы (${comments.size()})|"></h2>
+        <div class="columns">
+            <div>
+                <p th:if="${comments.isEmpty()}" class="muted">У этого украшения пока нет отзывов.</p>
+                <div class="review" th:each="review : ${comments}">
+                    <div class="spread"><b th:text="${review.author.name}"></b><span th:text="${#temporals.format(review.createdAt,'dd.MM.yyyy', 'Europe/Moscow')}"></span></div>
+                    <div class="stars" th:text="${#strings.repeat('★',review.rating)}"></div>
+                    <p th:text="${review.body}"></p>
+                </div>
+            </div>
+            <a th:if="${viewer == null}" class="button outline" href="/login">Войти, чтобы оставить отзыв</a>
+            <form th:if="${viewer != null}" th:action="@{/reviews/{id}(id=${p.id})}" method="post" class="stack">
+                <label>Ваша оценка<select name="rating"><option th:each="n : ${#numbers.sequence(5,1)}" th:selected="${mine != null and mine.rating == n}" th:value="${n}" th:text="${#strings.repeat('★',n)}"></option></select></label>
+                <label>Отзыв<textarea name="body" required maxlength="1000" rows="4" th:text="${mine?.body}"></textarea></label>
+                <button class="button" th:text="${mine == null ? 'Отправить отзыв' : 'Обновить отзыв'}"></button>
+            </form>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+<script defer src="/product.js"></script>
+</body>
+</html>

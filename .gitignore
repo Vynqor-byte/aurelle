@@ -1,0 +1,12 @@
+target/
+release/
+.idea/
+*.iml
+local-data/
+*.log
+.env
+.env.*
+!.env.example
+database.pw
+*.bundle
+.DS_Store

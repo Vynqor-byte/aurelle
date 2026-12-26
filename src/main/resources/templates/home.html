@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Ювелирные украшения')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="home">
+    <h1 class="sr">Ювелирные украшения AURELLE</h1>
+    <section class="hero" aria-label="Коллекции" aria-roledescription="Карусель">
+        <div class="slide heart">
+            <img src="/images/heart.png" alt="Колье в форме сердца из розового золота" fetchpriority="high" width="2172" height="724">
+            <div class="hero-copy">
+                <div class="eyebrow">Новая коллекция</div>
+                <h2>В ритме сердца</h2>
+                <p>Розовое золото и сияние камней в украшениях о любви.</p>
+                <a class="button" th:href="@{/catalog(collection='В ритме сердца')}">Смотреть коллекцию <svg class="icon " aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
+            </div>
+        </div>
+        <div class="slide pearl" hidden>
+            <img src="/images/pearl.png" alt="Серьги с жемчугом" loading="lazy" width="2172" height="724">
+            <div class="hero-copy">
+                <div class="eyebrow">Выбор AURELLE</div>
+                <h2>Жемчужный свет</h2>
+                <p>Нежный блеск жемчуга в тонкой золотой оправе.</p>
+                <a class="button" th:href="@{/catalog(collection='Жемчужный свет')}">Смотреть коллекцию <svg class="icon " aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
+            </div>
+        </div>
+        <div class="slide stars" hidden>
+            <img src="/images/stars.png" alt="Звезда и полумесяц на тонких цепочках" loading="lazy" width="2172" height="724">
+            <div class="hero-copy">
+                <div class="eyebrow">Коллекция</div>
+                <h2>Под звёздами</h2>
+                <p>Луна и звёзды в серебре и золоте.</p>
+                <a class="button" th:href="@{/catalog(collection='Под звёздами')}">Смотреть коллекцию <svg class="icon " aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
+            </div>
+        </div>
+        <button class="hero-arrow back" type="button" aria-label="Предыдущая коллекция"><svg class="icon " aria-hidden="true"><use href="/icons.svg#prev"/></svg></button>
+        <button class="hero-arrow forward" type="button" aria-label="Следующая коллекция"><svg class="icon " aria-hidden="true"><use href="/icons.svg#next"/></svg></button>
+        <div class="dots">
+            <button type="button" aria-label="В ритме сердца" aria-pressed="true"></button>
+            <button type="button" aria-label="Жемчужный свет" aria-pressed="false"></button>
+            <button type="button" aria-label="Под звёздами" aria-pressed="false"></button>
+        </div>
+        <button type="button" class="rotation icon-btn" aria-label="Остановить смену коллекций" hidden>
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg?v=2#pause"/></svg>
+        </button>
+    </section>
+    <section class="container home-section categories">
+        <div class="section-title spread">
+            <h2>Категории</h2>
+            <a href="/catalog" class="inline">Все украшения <svg class="icon " aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
+        </div>
+        <div class="category-grid">
+            <a th:each="c : ${categories}" th:href="@{/catalog(category=${c})}">
+                <div><img th:src="|/images/category-${#strings.toLowerCase(c.name())}.png|" alt="" width="504" height="504"></div>
+                <span th:text="${c.label}"></span>
+            </a>
+        </div>
+    </section>
+    <section class="container home-section" th:unless="${selection.isEmpty()}">
+        <div class="section-title spread">
+            <h2>Новинки</h2>
+            <div class="inline"><a href="/catalog?fresh=true" class="under">Смотреть все</a>
+                <button type="button" class="icon-btn rail-back" aria-label="Предыдущие товары"><svg class="icon " aria-hidden="true"><use href="/icons.svg#prev"/></svg></button>
+                <button type="button" class="icon-btn rail-next" aria-label="Следующие товары"><svg class="icon " aria-hidden="true"><use href="/icons.svg#next"/></svg></button>
+            </div>
+        </div>
+        <div class="rail">
+            <th:block th:each="item : ${selection}"><article th:replace="~{layout :: card(${item})}"></article></th:block>
+        </div>
+    </section>
+    <section class="story home-section" th:unless="${pearlSet.isEmpty()}">
+        <img src="/images/pearl-set.jpg" loading="lazy" width="1536" height="1024" alt="Серьги и колье с жемчугом на модели">
+        <div><div class="eyebrow">Украшения на фото</div><h2>Жемчужный свет</h2>
+            <p>К серьгам с жемчужными каплями мы подобрали тонкое колье из жёлтого золота.</p>
+            <a class="story-item" th:each="piece : ${pearlSet}" th:href="@{/products/{id}(id=${piece.id})}">
+                <img th:src="|/images/${piece.photo}.png|" loading="lazy" alt="" width="68" height="68">
+                <span><span th:text="${piece.title}"></span><small th:text="${money.format(piece.salePrice)}"></small></span>
+                <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg>
+            </a>
+            <a class="under" th:href="@{/catalog(collection='Жемчужный свет')}">Вся коллекция</a>
+        </div>
+    </section>
+    <div class="benefits container">
+        <a href="/delivery"><svg class="icon " aria-hidden="true"><use href="/icons.svg#truck"/></svg><span>Доставка по России<small th:text="|Бесплатно от ${money.format(10000)}|"></small></span></a>
+        <a href="/about"><svg class="icon " aria-hidden="true"><use href="/icons.svg#gift"/></svg><span>Подарочная упаковка<small>Для каждого украшения</small></span></a>
+        <a href="/sizes"><svg class="icon " aria-hidden="true"><use href="/icons.svg#gem"/></svg><span>Помощь с выбором<small>Таблица размеров</small></span></a>
+    </div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>
